@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Для Валентины ❤️</title>
+
+<style>
+:root{
+  --pink-1:#ff9a9e;
+  --pink-2:#fad0c4;
+  --pink-3:#fbc2eb;
+  --accent:#ff6f91;
+  --ticket-border:#ff7aa8;
+  --text:#d63384;
+  --white:#ffffff;
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  min-height:100vh; /* better on mobile than fixed 100vh */
+  margin:0;
+  font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,var(--pink-1),var(--pink-2),var(--pink-3));
+  color:var(--white);
+  overflow-x:hidden;
+}
+
+/* container */
+.container{
+  width:90%;
+  max-width:420px;
+  text-align:center;
+  position:relative;
+  z-index:2;
+}
+
+/* headings */
+h1{font-size:38px;margin-bottom:15px;}
+.subtitle{font-size:19px;line-height:1.5;margin-bottom:35px;}
+
+/* envelope as a real button for keyboard accessibility */
+.envelope{
+  display:inline-block;
+  width:270px;
+  height:180px;
+  background:var(--white);
+  position:relative;
+  border-radius:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+  overflow:hidden;
+  border:0;
+  padding:0;
+  cursor:pointer;
+  color:inherit;
+  -webkit-tap-highlight-color:transparent;
+}
+.envelope:before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  border-left:135px solid transparent;
+  border-right:135px solid transparent;
+  border-top:95px solid #ffb6c9;
+  transform-origin:top;
+  transition:transform 1s;
+  z-index:3;
+}
+.envelope[aria-pressed="true"]:before{
+  transform:rotateX(180deg);
+}
+
+/* letter */
+.letter{
+  position:absolute;
+  left:20px;
+  bottom:-150px;
+  width:230px;
+  height:140px;
+  background:var(--white);
+  border-radius:10px;
+  padding:20px;
+  color:var(--text);
+  font-size:16px;
+  transition:bottom 1.2s;
+  z-index:2;
+}
+.envelope[aria-pressed="true"] .letter{
+  bottom:20px;
+}
+
+/* tap hint */
+.tap{margin-top:25px;font-size:17px;animation:pulse 1.5s infinite;}
+
+/* invite card (initially hidden) */
+.invite{
+  display:none;
+  background:var(--white);
+  color:var(--text);
+  padding:35px 25px;
+  border-radius:25px;
+  box-shadow:0 20px 50px rgba(0,0,0,.25);
+  animation:show 1s;
+}
+.invite h2{font-size:32px;margin-bottom:20px;}
+.ticket{
+  border:2px dashed var(--ticket-border);
+  border-radius:15px;
+  padding:20px;
+  margin:20px 0;
+  font-size:18px;
+  color:inherit;
+}
+.heart{font-size:50px;}
+button.primary{
+  background:var(--accent);
+  border:none;
+  color:var(--white);
+  padding:15px 35px;
+  border-radius:30px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* falling hearts container */
+.heartfall{
+  position:fixed;
+  top:-10px;
+  pointer-events:none;
+  z-index:1;
+  will-change:transform,opacity;
+  transform-origin:center;
+  opacity:0.95;
+}
+
+/* animations */
+@keyframes fall{
+  to{ transform:translateY(110vh) rotate(360deg); }
+}
+@keyframes pulse{ 50%{opacity:.5} }
+@keyframes show{
+  from{opacity:0; transform:scale(.97);}
+  to{opacity:1; transform:scale(1);}
+}
+
+/* focus styles for keyboard users */
+.envelope:focus{
+  outline:3px solid rgba(255,111,145,0.35);
+  outline-offset:6px;
+  border-radius:14px;
+}
+
+/* reduced motion preference */
+@media (prefers-reduced-motion: reduce){
+  .tap{animation:none;}
+  .envelope:before, .letter{transition:none;}
+  .heartfall{animation:none; display:none;}
+}
+</style>
+
+</head>
+<body>
+
+<main class="container" id="start">
+  <h1>Для Валентины ❤️</h1>
+
+  <p class="subtitle">
+    У меня есть для тебя<br />
+    маленький сюрприз...
+  </p>
+
+  <!-- Use a real button for accessibility; aria-pressed tracks state -->
+  <button class="envelope" id="envelope" aria-pressed="false" aria-label="Открыть конверт">
+    <span class="letter" aria-hidden="true">
+      Для тебя 💌<br /><br />Открой скорее...
+    </span>
+  </button>
+
+  <div class="tap" id="tap">Нажми на конверт ❤️</div>
+</main>
+
+<aside class="container invite" id="invite" aria-hidden="true">
+  <div class="heart" aria-hidden="true">❤️</div>
+
+  <h2>Валентина</h2>
+
+  <p>Я хочу пригласить тебя<br />на особенный вечер...</p>
+
+  <div class="ticket" role="group" aria-label="Билет">
+    🎤 <strong>Вечер стендапа</strong><br /><br />
+    📅 2 августа<br />
+    ⏰ 17:00<br /><br />
+    ✨ Вместе будет веселее ✨
+  </div>
+
+  <p>Буду очень рад провести этот вечер рядом с тобой ❤️</p>
+
+  <button class="primary" id="rsvp">Я иду 😊</button>
+
+  <!-- region for accessible confirmation messages (polite) -->
+  <div id="confirmation" role="status" aria-live="polite" style="position:static; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px);">
+  </div>
+</aside>
+
+<script>
+(function(){
+  const envelope = document.getElementById('envelope');
+  const start = document.getElementById('start');
+  const invite = document.getElementById('invite');
+  const tap = document.getElementById('tap');
+  const rsvp = document.getElementById('rsvp');
+  const confirmation = document.getElementById('confirmation');
+
+  function openLetter(){
+    // set pressed state for CSS and accessibility
+    envelope.setAttribute('aria-pressed','true');
+
+    // visually swap after flap animation duration
+    setTimeout(()=>{
+      start.style.display = 'none';
+      invite.style.display = 'block';
+      invite.setAttribute('aria-hidden','false');
+      // give keyboard focus to RSVP button when invite appears
+      rsvp.focus();
+    }, 2200);
+  }
+
+  envelope.addEventListener('click', openLetter);
+  envelope.addEventListener('keydown', function(e){
+    // support Enter and Space to activate the button
+    if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+      e.preventDefault();
+      envelope.click();
+    }
+  });
+
+  rsvp.addEventListener('click', function(){
+    // accessible confirmation
+    confirmation.textContent = 'Ура ❤️ Тогда до встречи!';
+    // also show a visible simple friendly feedback (non-blocking)
+    rsvp.textContent = 'Отлично — до встречи!';
+    rsvp.disabled = true;
+  });
+
+  // hearts generation with performance considerations
+  function hearts({count = 15} = {}){
+    // respect reduced motion preference
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const max = Math.max(0, Math.min(30, count));
+    for(let i=0;i<max;i++){
+      const h = document.createElement('div');
+      h.className = 'heartfall';
+      h.textContent = '❤️';
+      // randomize style
+      h.style.left = (Math.random()*100) + '%';
+      h.style.fontSize = (12 + Math.random()*28) + 'px';
+      const dur = (4 + Math.random()*5).toFixed(2);
+      h.style.animation = `fall ${dur}s linear ${Math.random()*4}s forwards`;
+      // append and remove when done
+      document.body.appendChild(h);
+      h.addEventListener('animationend', () => h.remove(), {once:true});
+    }
+  }
+
+  // start hearts; keep limited count to avoid memory/perf issues
+  hearts({count:18});
+})();
+</script>
+
+</body>
+</html>
